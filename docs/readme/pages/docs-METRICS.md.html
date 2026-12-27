@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; base-uri 'none'">
+<title>CanopyMatch · docs/METRICS.md</title>
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../preview.css">
+<script defer src="../preview.js"></script>
+</head>
+<body id="top">
+<main>
+<header>
+ <div class="crumbs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 5C9 3.5 5.5 3.5 2 5v15c3.5-1.5 7-1.5 10 0 3-1.5 6.5-1.5 10 0V5c-3.5-1.5-7-1.5-10 0Z"/><path d="M12 5v15"/></svg><a href="../index.html">CanopyMatch</a><span>/</span><span class="file">docs/METRICS.md</span></div>
+ <div class="actions"><a class="source" href="../CanopyMatch/docs/METRICS.md" download><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg> Raw</a><details class="outline"><summary>Contents</summary><nav aria-label="On this page"><a href="#pixel-scores">Pixel scores</a><a href="#finetree-cd-patch-metrics">FineTree-CD patch metrics</a><a href="#python-api">Python API</a></nav></details></div>
+</header>
+<article class="page"><h1 id="evaluating-predicted-masks">Evaluating predicted masks</h1>
+<p>The command runs on CPU with NumPy, Pillow and SciPy. It requires no trained model or GPU. Run it from the repository root.</p>
+<div class="snippet"><pre><code class="language-sh">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>pillow<span class="w"> </span><span class="s2">"scipy&gt;=1.8"</span>
+python<span class="w"> </span>evaluate.py<span class="w"> </span>--data<span class="w"> </span>../FineTree-CD_v1.0<span class="w"> </span>--dataset<span class="w"> </span>finetree<span class="w"> </span>--split<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--predictions<span class="w"> </span>predictions/finetree<span class="w"> </span>--output<span class="w"> </span>scores.json</code></pre></div>
+<p>For SECOND and LsSCD-Ex, use the <a href="../pages/docs-DATASETS.md.html">prepared three-class labels</a> with <code>--dataset second</code> or <code>--dataset lsscd_ex</code>. Replace the data and prediction paths accordingly.</p>
+<ul>
+<li>The split is a newline-separated list of IDs in <code>splits/test.txt</code>. Reference masks live in <code>labels/&lt;id&gt;.png</code>.</li>
+<li>Submit exactly one <code>&lt;id&gt;.png</code> per split ID in a flat directory. The evaluator checks for missing and unexpected PNGs.</li>
+<li>Each mask must be a 512 × 512 PNG in grayscale or indexed mode. Pixel values or palette indices store class IDs. Do not export rendered RGB maps. Predictions must be valid class IDs at every evaluated pixel.</li>
+<li>All scores, including per-class precision and recall, use the 0–100 scale. Object recall and false positive rate are <code>null</code> for empty denominators.</li>
+</ul>
+<h2 id="pixel-scores">Pixel scores</h2>
+<p>The evaluator sums confusion matrices over the entire split. Rows denote reference classes and columns denote predictions. For each class, IoU is TP / (TP + FP + FN) and F1 is 2 TP / (2 TP + FP + FN). A class with zero denominator receives zero. The foreground means <code>miou</code> and <code>mf1</code> give every class except 0 equal weight.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Class order</th>
+<th>Ignored reference codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FineTree-CD</td>
+<td>No target change, loss to hard surfaces, loss to bare ground, loss to low vegetation, gain</td>
+<td>254, 255</td>
+</tr>
+<tr>
+<td>SECOND and LsSCD-Ex</td>
+<td>No target change, loss, gain</td>
+<td>255</td>
+</tr>
+</tbody>
+</table></div>
+<p>FineTree-CD <code>loss_iou</code> merges classes 1–3 in the same five-class confusion matrix. A prediction of bare ground for loss to low vegetation counts as a correct detection of loss but a semantic error. Code 254 stays excluded even though a separately derived binary loss dataset can use it as confirmed loss.</p>
+<h2 id="finetree-cd-patch-metrics">FineTree-CD patch metrics</h2>
+<ol>
+<li>Mask out ignored pixels. Combine classes 1–3 into one loss mask for each reference and prediction. Extract 8-connected components separately in each patch. Keep objects of at least 25 m² (70 pixels at 0.6 m) on both sides.</li>
+<li>Allow matches with IoU ≥ 0.30. Compute a one-to-one assignment that maximizes the number of matches, breaking ties by maximum total IoU.</li>
+<li>After assignment, exclude reference objects touching a patch boundary from both recall counts. Pool reference objects by area in m² using [25, 100), [100, 500), [500, 2,000) and [2,000, ∞). The lower pixel limits are 70, 278, 1,389 and 5,556. The first bin gives <code>small_recall</code>. The ratio of total matches to total references gives <code>object_recall</code>.</li>
+<li>Compute <code>fpr</code> over patches with valid background pixels and no labeled loss or gain. Divide all predicted foreground pixels, including gain, by the total number of valid pixels on these patches. The object area filter does not apply.</li>
+</ol>
+<p>For the reference CanopyMatch test masks, the 600 patches give 80.29% foreground mIoU, 88.85% foreground mF1 and 93.50% merged loss IoU. The small-object count is 192/273, the overall count is 301/440 and the hard-negative FPR is 134,833/46,788,276 (0.288%). These are patch metrics. False alarms per square kilometre require separate continuous-scene predictions.</p>
+<h2 id="python-api">Python API</h2>
+<div class="snippet"><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">scores</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">255</span><span class="p">]])</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="n">matrix</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">pred</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">scores</span><span class="p">(</span><span class="n">matrix</span><span class="p">)[</span><span class="s2">"miou"</span><span class="p">])</span></code></pre></div>
+<p>Run the synthetic regression tests with <code>python -m unittest discover -s tests -p test_metrics.py</code>.</p></article>
+<footer><a href="../index.html">CanopyMatch</a><a href="#top">Back to top ↑</a></footer>
+</main>
+</body></html>

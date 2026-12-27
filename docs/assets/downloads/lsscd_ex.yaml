@@ -1,0 +1,18 @@
+dataset: lsscd_ex
+num_classes: 3
+variant: abc
+radii: [2, 1]
+iterations: 5
+epochs: 50
+batch_size: 4
+seed: 20261220
+lr: 0.0001
+weight_decay: 0.005
+step_size: 10000
+lr_factor: 0.5
+clip_norm: 10.0
+precision: bf16
+train_workers: 4
+eval_workers: 2
+split_sha256: {train: 4b741fdacf7ac4c655526dd8cbf3195f127acc2521502403678ba8206b32a1ba,
+  val: ecc2638c06503429ce72a1b3b50b5923d9d709e626576d12514c0f9447640f06, test: b27d0bad218ccae7457e02cfcdb5b40381b7ff57060b10f3f7da0da7d0ff51e6}

@@ -1,0 +1,18 @@
+dataset: second
+num_classes: 3
+variant: abc
+radii: [2, 1]
+iterations: 5
+epochs: 50
+batch_size: 4
+seed: 20261220
+lr: 0.0001
+weight_decay: 0.005
+step_size: 10000
+lr_factor: 0.5
+clip_norm: 10.0
+precision: bf16
+train_workers: 4
+eval_workers: 2
+split_sha256: {train: 0f51fc446588fa9798404e2dd4bb2a1a06af1ac60d9a98d1a2ece611858e7895,
+  val: 815767bb091aa78de93740b096a407d3b0aac1e45c134e5d09f7511fbf524d84, test: 599c6b62c4d2cae4df9ea48c832c6bd83204b227a7a60e476271b029eb41d1f5}

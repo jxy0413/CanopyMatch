@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; base-uri 'none'">
+<title>CanopyMatch · README.md</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="preview.css">
+<script defer src="preview.js"></script>
+</head>
+<body id="top">
+<main>
+<header>
+ <div class="crumbs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 5C9 3.5 5.5 3.5 2 5v15c3.5-1.5 7-1.5 10 0 3-1.5 6.5-1.5 10 0V5c-3.5-1.5-7-1.5-10 0Z"/><path d="M12 5v15"/></svg><a href="../index.html">CanopyMatch</a><span>/</span><span class="file">README.md</span></div>
+ <div class="actions"><a class="source" href="CanopyMatch/README.md" download><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg> Raw</a><details class="outline"><summary>Contents</summary><nav aria-label="On this page"><a href="#finetree-cd">FineTree-CD</a><a href="#method">Method</a><a href="#results">Results</a><a href="#evaluation">Evaluation</a><a href="#installation">Installation</a><a href="#training">Training</a><a href="#inference">Inference</a><a href="#ablations">Ablations</a><a href="#attribution">Attribution</a></nav></details></div>
+</header>
+<article class="readme"><h1 align="center"><img alt="" height="32" src="../assets/mark.svg" width="32"/> CanopyMatch</h1>
+<p align="center" class="subtitle"><strong>Local Competitive Matching for Fine-Grained Tree Cover Change Detection<br/> in High-Resolution Imagery</strong></p>
+<p align="center" class="authors">
+  Xiangyu Jia · Zhibo Chen · Xinpeng Zhang · Liping Mu · Xiaojing Xue<br/>
+  Yongjun Zhao · Shaoxiang Ji<span class="wide-sep"> · </span><br class="small-break"/>Shengyi Zhang · Chenyang Liu<br/>
+<em>Beijing Forestry University</em>
+</p>
+<p align="center" class="anchors">
+<a href="#finetree-cd">FineTree-CD</a> ·
+  <a href="#method">Method</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#evaluation">Evaluation</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#training">Training</a> ·
+  <a href="#inference">Inference</a>
+</p>
+<p><a class="figure" href="CanopyMatch/assets/finetree-pair.png" title="Open full-resolution figure"><img alt="Two NAIP acquisitions of a forest edge in Virginia and the FineTree-CD reference map showing loss to hard surfaces, bare ground and low vegetation." src="CanopyMatch/assets/finetree-pair.png"/></a></p>
+<p class="caption"><em>Virginia, USA · FineTree-CD validation pair <code>S047_R06C05</code> · Imagery courtesy of USDA NAIP.</em></p>
+<p>A forest clearing can still look green when grasses replace trees. A surviving crown can appear to move between aerial images. <strong>CanopyMatch</strong> compares local canopy structure across dates, estimates which correspondences to trust and identifies the ground cover visible after tree loss.</p>
+<h2 id="finetree-cd">FineTree-CD</h2>
+<p><a href="https://zenodo.org/records/25673455" rel="noreferrer noopener" target="_blank"><strong>Download FineTree-CD v1.0 from Zenodo</strong></a> · 6.12 GB · DOI <a href="https://doi.org/10.5281/zenodo.25673455" rel="noreferrer noopener" target="_blank">10.5281/zenodo.25673455</a></p>
+<p>The benchmark contains <strong>4,000 image pairs</strong> from <strong>214 sites</strong> across <strong>24 US states</strong>. Each 512 × 512 patch covers 307.2 m × 307.2 m at a ground sampling distance of 0.6 m. The source imagery includes red, green, blue and near-infrared bands. The model uses RGB.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Split</th>
+<th style="text-align: right;">Sites</th>
+<th style="text-align: right;">Pairs with change</th>
+<th style="text-align: right;">Hard negatives</th>
+<th style="text-align: right;">Total pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">1,958</td>
+<td style="text-align: right;">842</td>
+<td style="text-align: right;">2,800</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">600</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">600</td>
+</tr>
+</tbody>
+</table></div>
+<p>Labels distinguish <strong>no target change</strong> (0), loss to <strong>hard surfaces</strong> (1), <strong>bare ground</strong> (2) or <strong>low vegetation</strong> (3), and <strong>tree cover gain</strong> (4). The five-class task excludes codes 254 and 255. Hard negatives can contain substantial changes outside tree cover.</p>
+<p>See <a href="pages/docs-DATASETS.md.html">Data preparation</a> for directory layouts, split counts and the three-class mapping used for SECOND and LsSCD-Ex. Obtain each benchmark separately.</p>
+<details>
+<summary><strong>Image examples</strong> · Canopy loss, apparent displacement and competing matches</summary>
+<p>In the last row, two source locations prefer the same surviving crown. An unconstrained match could hide a genuine clearing.</p>
+<a class="figure" href="../assets/figures/Fig01.png" title="Open full-resolution figure"><img alt="Aerial image pairs and magnified examples of tree loss to low vegetation, shifted crowns and a shared match candidate." loading="lazy" src="../assets/figures/Fig01.png"/></a>
+</details>
+<h2 id="method">Method</h2>
+<p><a class="figure" href="../assets/figures/Fig04.png" title="Open full-resolution figure"><img alt="CanopyMatch architecture with dual-date feature extraction, local structure matching, reliability-guided residual mixing and semantic change decoding." loading="lazy" src="../assets/figures/Fig04.png"/></a></p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="pages/models-sadm.py.html">SADM</a></td>
+<td>Separate appearance from canopy texture with local energy normalization and spatial gradients.</td>
+</tr>
+<tr>
+<td><a href="pages/models-lcmm.py.html">LCMM</a></td>
+<td>Match local structural descriptors under a shared target capacity. Unmatched evidence can remain unassigned.</td>
+</tr>
+<tr>
+<td><a href="pages/models-mrrm.py.html">MRRM</a></td>
+<td>Use matched mass, conditional entropy and neighborhood displacement agreement to weight direct and aligned differences.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="pages/models-canopymatch.py.html">network</a> injects matching residuals at strides 4 and 8. The <a href="pages/models-readout.py.html">prediction and loss functions</a> combine a change decision with ordered semantic predictions to resolve tree loss, its subsequent cover and tree gain.</p>
+<h2 id="results">Results</h2>
+<p>Each dataset has its own model. The reported checkpoint maximizes validation foreground mIoU within 50 epochs. Foreground means exclude class 0.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align: right;">Classes</th>
+<th style="text-align: right;">Epoch</th>
+<th style="text-align: right;">mIoU (%)</th>
+<th style="text-align: right;">mF1 (%)</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FineTree-CD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;"><strong>80.29</strong></td>
+<td style="text-align: right;"><strong>88.85</strong></td>
+<td><a href="pages/configs-finetree.yaml.html">finetree.yaml</a></td>
+</tr>
+<tr>
+<td>SECOND</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">26.15</td>
+<td style="text-align: right;">41.43</td>
+<td><a href="pages/configs-second.yaml.html">second.yaml</a></td>
+</tr>
+<tr>
+<td>LsSCD-Ex</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">20.80</td>
+<td style="text-align: right;">32.71</td>
+<td><a href="pages/configs-lsscd_ex.yaml.html">lsscd_ex.yaml</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>On FineTree-CD, the model detected <strong>192 of 273</strong> loss objects in the 25–100 m² bin under one-to-one matching. The false positive rate over valid pixels in 179 hard negatives was <strong>0.288%</strong>.</p>
+<p><a class="figure" href="../assets/figures/Fig07.png" title="Open full-resolution figure"><img alt="Comparison with eight selected baselines on five FineTree-CD examples, including development, mixed losses, a small clearing and canopy gain." loading="lazy" src="../assets/figures/Fig07.png"/></a></p>
+<p><em>FineTree-CD test predictions. Dashed boxes identify the same region in each column. Select the figure for the full-resolution comparison.</em></p>
+<details>
+<summary><strong>Continuous mapping</strong> · 4,096 × 4,096 scene in Georgia</summary>
+<p>The top row compares the two acquisitions, the refined reference and the CanopyMatch mosaic. Enlargements below distinguish missed changes, false alarms and incorrect transition classes.</p>
+<a class="figure" href="../assets/figures/Fig10.png" title="Open full-resolution figure"><img alt="Scene S071 in Georgia, with CanopyMatch predictions and four methods' spatial errors at the residential boundary and forest edges." loading="lazy" src="../assets/figures/Fig10.png"/></a>
+</details>
+<h2 id="evaluation">Evaluation</h2>
+<p><strong>Score existing prediction masks on CPU.</strong> Supply one 512 × 512 class-index PNG per test ID in a flat directory. Run the commands below from the repository root. Set <code>DATA</code> to your extracted FineTree-CD directory.</p>
+<div class="snippet"><pre><code class="language-bash"><span class="nv">DATA</span><span class="o">=</span>../FineTree-CD_v1.0
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-eval.txt
+python<span class="w"> </span>evaluate.py<span class="w"> </span>--data<span class="w"> </span><span class="s2">"</span><span class="nv">$DATA</span><span class="s2">"</span><span class="w"> </span>--dataset<span class="w"> </span>finetree<span class="w"> </span>--split<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--predictions<span class="w"> </span>predictions/finetree<span class="w"> </span>--output<span class="w"> </span>scores.json</code></pre></div>
+<p>The standalone <a href="pages/evaluate.py.html">evaluator</a> uses NumPy, Pillow and SciPy. It checks the mask inventory and reports pixel scores, object recall and hard-negative false positives. The <a href="pages/docs-METRICS.md.html">evaluation protocol</a> explains the assignment rules, area bins and valid pixels used for merged loss IoU.</p>
+<h2 id="installation">Installation</h2>
+<p>Full-network training and inference require Linux, an NVIDIA GPU and a compatible CUDA toolkit. The reference environment uses Python 3.12, PyTorch 2.7.1 and CUDA 12.8.</p>
+<div class="snippet"><pre><code class="language-bash">conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>environment.yml
+conda<span class="w"> </span>activate<span class="w"> </span>canopymatch</code></pre></div>
+<p>Alternatively, install the dependencies in a clean Python 3.12 environment.</p>
+<div class="snippet"><pre><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.7.1<span class="w"> </span><span class="nv">torchvision</span><span class="o">==</span><span class="m">0</span>.22.1<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt</code></pre></div>
+<p><strong>Complete the <a href="pages/docs-BACKBONE.md.html">backbone and CUDA extension setup</a></strong> for your GPU. Run the module-level tests with the base Python and PyTorch dependencies.</p>
+<div class="snippet"><pre><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests<span class="w"> </span>-v</code></pre></div>
+<h2 id="training">Training</h2>
+<p>Download the <a href="https://zenodo.org/records/14037769" rel="noreferrer noopener" target="_blank">VMamba-Small encoder</a> to <code>weights/</code>. The trainer verifies the encoder checksum and split IDs before training. It selects checkpoints using validation data only.</p>
+<div class="snippet"><pre><code class="language-bash"><span class="nv">DATA</span><span class="o">=</span>../FineTree-CD_v1.0
+<span class="nv">ENCODER</span><span class="o">=</span>weights/vssm_small_0229_ckpt_epoch_222.pth
+python<span class="w"> </span>train.py<span class="w"> </span>--config<span class="w"> </span>configs/finetree.yaml<span class="w"> </span>--data<span class="w"> </span><span class="s2">"</span><span class="nv">$DATA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--pretrained<span class="w"> </span><span class="s2">"</span><span class="nv">$ENCODER</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span>runs/finetree</code></pre></div>
+<p>Use <code>--resume</code> in place of <code>--pretrained "$ENCODER"</code> to restore <code>last.pt</code> from the same run. Training saves the resolved configuration, per-epoch records, <code>best.pt</code> and <code>last.pt</code>. The source archive excludes the benchmark files and model weights.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Reference value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs</td>
+<td>512 × 512 RGB in chronological order, shared rotations and flips</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>AdamW with learning rate 0.0001 and weight decay 0.005</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Halve the learning rate every 10,000 updates</td>
+</tr>
+<tr>
+<td>Precision and batch</td>
+<td>BF16 autocast, four pairs per update, gradient norm clipped at 10</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>Highest validation foreground mIoU over 50 epochs, first epoch in a tie</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>20261220 with a per-epoch offset for training</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the public datasets, first follow the <a href="pages/docs-DATASETS.md.html">conversion instructions</a>. Use <code>--config configs/second.yaml --data data/second</code> or <code>--config configs/lsscd_ex.yaml --data data/lsscd_ex</code>, and a fresh output directory for each run.</p>
+<h2 id="inference">Inference</h2>
+<p><strong>Evaluate a checkpoint.</strong> The test command exports class-index PNGs to <code>masks/</code> and checks that their confusion matrix matches the in-memory predictions.</p>
+<div class="snippet"><pre><code class="language-bash"><span class="nv">DATA</span><span class="o">=</span>../FineTree-CD_v1.0
+python<span class="w"> </span>test.py<span class="w"> </span>--config<span class="w"> </span>configs/finetree.yaml<span class="w"> </span>--data<span class="w"> </span><span class="s2">"</span><span class="nv">$DATA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--checkpoint<span class="w"> </span>runs/finetree/best.pt<span class="w"> </span>--output<span class="w"> </span>runs/finetree/test</code></pre></div>
+<p><strong>Predict one pair.</strong> Pass the earlier acquisition as <code>--t1</code> and the later one as <code>--t2</code>. The output is an 8-bit class-index PNG.</p>
+<div class="snippet"><pre><code class="language-bash">python<span class="w"> </span>inference.py<span class="w"> </span>--config<span class="w"> </span>configs/finetree.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--checkpoint<span class="w"> </span>runs/finetree/best.pt<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--t1<span class="w"> </span><span class="s2">"</span><span class="nv">$DATA</span><span class="s2">/T1/S014_R01C03.tif"</span><span class="w"> </span>--t2<span class="w"> </span><span class="s2">"</span><span class="nv">$DATA</span><span class="s2">/T2/S014_R01C03.tif"</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span>--output<span class="w"> </span>prediction.png</code></pre></div>
+<h2 id="ablations">Ablations</h2>
+<p>Use the same architecture options for training, testing and inference. The full model uses <code>--variant abc --radii 2 1 --iterations 5</code>.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incremental components</td>
+<td><code>--variant base</code>, <code>a</code>, <code>ab</code> or <code>abc</code></td>
+</tr>
+<tr>
+<td>Structure and appearance</td>
+<td><code>--variant no_energy</code> or <code>no_gradients</code></td>
+</tr>
+<tr>
+<td>Matching</td>
+<td><code>--variant independent</code> or <code>no_smoothing</code></td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td><code>--variant aligned_only</code>, <code>ab</code> (mass only) or <code>no_agreement</code></td>
+</tr>
+<tr>
+<td>Matching scales</td>
+<td><code>--variant stride4_only</code> or <code>stride8_only</code></td>
+</tr>
+<tr>
+<td>Search radius at strides 4 and 8</td>
+<td><code>--radii 1 1</code>, <code>--radii 2 1</code>, <code>--radii 2 2</code> or <code>--radii 4 2</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="attribution">Attribution</h2>
+<p>CanopyMatch builds on <a href="https://github.com/ChenHongruixuan/ChangeMamba" rel="noreferrer noopener" target="_blank">ChangeMamba</a> and <a href="https://github.com/MzeroMiko/VMamba" rel="noreferrer noopener" target="_blank">VMamba</a>. See <a href="pages/docs-BACKBONE.md.html">backbone setup</a> for the pinned upstream revision and <a href="pages/NOTICE.html">NOTICE</a> for attribution.</p>
+<p>Aerial imagery in these examples comes from the <a href="https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery" rel="noreferrer noopener" target="_blank">USDA National Agriculture Imagery Program</a>. Figures, reference masks and model comparisons are from the CanopyMatch and FineTree-CD project.</p></article>
+<footer><a href="../index.html">CanopyMatch</a><a href="#top">Back to top ↑</a></footer>
+</main>
+</body></html>

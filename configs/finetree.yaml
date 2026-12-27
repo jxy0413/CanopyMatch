@@ -1,0 +1,18 @@
+dataset: finetree
+num_classes: 5
+variant: abc
+radii: [2, 1]
+iterations: 5
+epochs: 50
+batch_size: 4
+seed: 20261220
+lr: 0.0001
+weight_decay: 0.005
+step_size: 10000
+lr_factor: 0.5
+clip_norm: 10.0
+precision: bf16
+train_workers: 4
+eval_workers: 2
+split_sha256: {train: 3b655e3728e6dcb9ec07f4fcae9c1f70d511467b366eedbc24b598660ab5e404,
+  val: 7189a7276d0f1029ad261d5a9cdf945cea784a7109d0d185971551a981e8bedb, test: 57c49296a4286a9a14b27487191a3460d8a7a6253504aa8ea5570ee5cca0d943}

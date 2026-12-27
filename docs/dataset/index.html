@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse 4,000 paired NAIP aerial images and tree cover change annotations from 214 sites in 24 US states.">
+  <title>FineTree-CD Dataset Explorer · CanopyMatch</title>
+  <link rel="stylesheet" href="../assets/styles/base.css">
+  <link rel="stylesheet" href="explorer.css">
+  <script src="../assets/js/header.js" defer></script>
+  <script src="../assets/explorer/manifest.js" defer></script>
+  <script src="explorer.js" defer></script>
+</head>
+<body class="ft">
+  <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ft-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5.2 5.2"/></symbol>
+    <symbol id="ft-controls" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="ft-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="ft-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="ft-open" viewBox="0 0 24 24"><path d="M7 5h12v12M5 19 19 5"/></symbol>
+    <symbol id="ft-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="ft-reset" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6M3.5 5.5V11H9"/></symbol>
+  </svg>
+  <div id="site-header"></div>
+  <main id="ft-main" class="wrap">
+    <section class="ft-mast" aria-labelledby="ft-title">
+      <div>
+        <div class="ft-kicker">Dataset explorer</div>
+        <h1 id="ft-title">FineTree-CD</h1>
+      </div>
+      <dl class="ft-facts">
+        <div><dt>Image pairs</dt><dd>4,000</dd></div>
+        <div><dt>Sites</dt><dd>214</dd></div>
+        <div><dt>US states</dt><dd>24</dd></div>
+        <div><dt>Resolution</dt><dd>0.6 m</dd></div>
+      </dl>
+    </section>
+    <noscript>Enable JavaScript to browse the image pairs.</noscript>
+    <div class="ft-browse" id="catalog">
+      <aside class="ft-aside" aria-label="Filter pairs">
+        <div class="ft-filterTop">
+          <span class="ft-facet-title"><svg class="ft-icon"><use href="#ft-controls"/></svg>Filters</span>
+          <span id="match-count"></span>
+          <button type="button" class="ft-reset" id="reset">Reset all</button>
+        </div>
+        <div id="filters">
+          <fieldset class="ft-field">
+            <legend>Split</legend>
+            <div id="split" class="ft-segments" aria-label="Split" role="group">
+              <button type="button" data-value="" aria-pressed="true">All</button>
+              <button type="button" data-value="train" aria-pressed="false">Train</button>
+              <button type="button" data-value="val" aria-pressed="false">Val</button>
+              <button type="button" data-value="test" aria-pressed="false">Test</button>
+            </div>
+          </fieldset>
+          <fieldset class="ft-field">
+            <legend>Change type</legend>
+            <div id="types"></div>
+            <p class="ft-note">Includes any selected type.</p>
+          </fieldset>
+          <div class="ft-field">
+            <label for="coverage">Change coverage</label>
+            <div class="ft-select"><select id="coverage">
+              <option value="">All coverage levels</option>
+              <option value="0">No change (0%)</option>
+              <option value="1">Above 0% to under 10%</option>
+              <option value="2">10% to under 30%</option>
+              <option value="3">30% to under 50%</option>
+              <option value="4">50% or more</option>
+            </select><svg class="ft-icon"><use href="#ft-down"/></svg></div>
+          </div>
+          <div class="ft-field">
+            <label for="state">Location</label>
+            <div class="ft-select"><select id="state" aria-label="US state"><option value="">All states</option></select><svg class="ft-icon"><use href="#ft-down"/></svg></div>
+            <div class="ft-select"><select id="site" aria-label="Site"><option value="">All sites</option></select><svg class="ft-icon"><use href="#ft-down"/></svg></div>
+          </div>
+        </div>
+      </aside>
+      <section aria-label="Image pairs" class="ft-collection">
+        <div class="ft-toolbar">
+          <button id="show-filters" class="ft-tool" type="button" aria-controls="filters" aria-expanded="false">
+            <svg class="ft-icon"><use href="#ft-controls"/></svg>Filters
+          </button>
+          <label class="ft-query">
+            <svg class="ft-icon"><use href="#ft-search"/></svg>
+            <input id="query" type="search" placeholder="Search pair ID, site or state" aria-label="Search by pair ID, site or state" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="ft-select ft-sort">
+            <select id="sort" aria-label="Sort image pairs">
+              <option value="featured">Featured first</option>
+              <option value="id">Pair ID</option>
+              <option value="state">State A–Z</option>
+              <option value="high">Most change</option>
+              <option value="low">Least change</option>
+              <option value="newest">Most recent</option>
+            </select>
+            <svg class="ft-icon"><use href="#ft-down"/></svg>
+          </div>
+        </div>
+        <div class="ft-matchline">
+          <span id="found" role="status"></span>
+          <span id="position"></span>
+        </div>
+        <div class="ft-grid" id="tiles"></div>
+        <div id="empty" class="ft-empty" hidden>
+          <h2>No matching pairs</h2>
+          <p>Try a different ID or clear the filters to explore all sites.</p>
+          <button id="reset-empty" type="button" class="ft-solid">Clear filters</button>
+        </div>
+        <nav id="pages" aria-label="Image pair pages"></nav>
+      </section>
+    </div>
+    <footer class="ft-foot"><span>USDA NAIP imagery · 2018–2025</span><span>512 × 512 pixels · 307.2 m × 307.2 m per patch</span></footer>
+  </main>
+
+  <dialog id="pair-view" aria-labelledby="place">
+    <div class="ft-dialog-content">
+      <header class="ft-pairhead">
+        <div>
+          <h2 id="place"></h2>
+          <div id="pair-details"></div>
+        </div>
+        <div class="ft-actions">
+          <button id="prev-item" class="ft-tool" type="button" aria-label="Previous pair"><svg class="ft-icon ft-reverse"><use href="#ft-right"/></svg></button>
+          <button id="next-item" class="ft-tool" type="button" aria-label="Next pair"><svg class="ft-icon"><use href="#ft-right"/></svg></button>
+          <button id="close-view" class="ft-tool" type="button" aria-label="Close pair" autofocus><svg class="ft-icon"><use href="#ft-close"/></svg></button>
+        </div>
+      </header>
+      <div class="ft-controls">
+        <div id="band" class="ft-segments" role="group" aria-label="Bands">
+          <button type="button" data-value="" aria-pressed="true">RGB</button>
+          <button type="button" data-value="_nir" aria-pressed="false">NIR</button>
+          <button type="button" data-value="_false" aria-pressed="false">False color</button>
+        </div>
+        <div id="scheme" class="ft-segments" role="group" aria-label="Label scheme">
+          <button type="button" data-value="semantic" aria-pressed="true">5 classes</button>
+          <button type="button" data-value="direction" aria-pressed="false">3 classes</button>
+          <button type="button" data-value="loss" aria-pressed="false">Binary loss</button>
+        </div>
+      </div>
+      <div class="ft-segments" id="panel" role="group" aria-label="View">
+        <button type="button" data-value="t1" aria-pressed="false">Before</button>
+        <button type="button" data-value="t2" aria-pressed="true">After</button>
+        <button type="button" data-value="reference" aria-pressed="false">Reference</button>
+      </div>
+      <div class="ft-triptych" data-view="t2">
+        <figure data-pane="t1">
+          <figcaption><b>Before</b><span id="first-date"></span></figcaption>
+          <button class="ft-pane" type="button" aria-label="Zoom on the earlier image"><img id="first-photo" alt="Earlier acquisition"></button>
+        </figure>
+        <figure data-pane="t2">
+          <figcaption><b>After</b><span id="second-date"></span></figcaption>
+          <button class="ft-pane" type="button" aria-label="Zoom on the later image"><img id="second-photo" alt="Later acquisition"><img id="overlay" alt=""></button>
+        </figure>
+        <figure data-pane="reference">
+          <figcaption><b>Reference</b><span id="class-name"></span></figcaption>
+          <button class="ft-pane" type="button" aria-label="Zoom on the reference mask"><img id="reference" alt="Reference labels"></button>
+        </figure>
+      </div>
+      <div class="ft-overlayctrl">
+        <label for="opacity">Mask on later image</label>
+        <input type="range" min="0" max="100" id="opacity" value="0" step="1">
+        <output for="opacity" id="opacity-value">0%</output>
+        <span id="zoom-note">Select an image to zoom</span>
+        <button id="reset-zoom" class="ft-reset" type="button" hidden>
+          <svg class="ft-icon"><use href="#ft-reset"/></svg> Reset zoom
+        </button>
+      </div>
+      <div class="ft-legend" id="legend"></div>
+      <div class="ft-caption" id="scheme-info"></div>
+      <details id="metadata">
+        <summary>Pair metadata</summary>
+        <dl id="meta-list"></dl>
+      </details>
+    </div>
+  </dialog>
+</body>
+</html>

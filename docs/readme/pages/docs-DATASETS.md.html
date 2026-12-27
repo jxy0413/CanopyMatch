@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; base-uri 'none'">
+<title>CanopyMatch · docs/DATASETS.md</title>
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../preview.css">
+<script defer src="../preview.js"></script>
+</head>
+<body id="top">
+<main>
+<header>
+ <div class="crumbs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 5C9 3.5 5.5 3.5 2 5v15c3.5-1.5 7-1.5 10 0 3-1.5 6.5-1.5 10 0V5c-3.5-1.5-7-1.5-10 0Z"/><path d="M12 5v15"/></svg><a href="../index.html">CanopyMatch</a><span>/</span><span class="file">docs/DATASETS.md</span></div>
+ <div class="actions"><a class="source" href="../CanopyMatch/docs/DATASETS.md" download><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg> Raw</a><details class="outline"><summary>Contents</summary><nav aria-label="On this page"><a href="#finetree-cd">FineTree-CD</a><a href="#second">SECOND</a><a href="#lsscd-ex">LsSCD-Ex</a><a href="#public-targets-and-layout">Public targets and layout</a><a href="#python-api">Python API</a></nav></details></div>
+</header>
+<article class="page"><h1 id="data-preparation">Data preparation</h1>
+<p>Training and evaluation use a <strong>single dataset root</strong> per experiment. Run commands from
+the code repository. Originals of the public benchmarks are obtained separately from
+their providers. Conversion reads local files, preserves RGB pixels and writes into
+a new directory. It keeps pairs without tree changes.</p>
+<div aria-label="Scrollable table" class="scroll-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dataset key</th>
+<th style="text-align: right;">Train</th>
+<th style="text-align: right;">Validation</th>
+<th style="text-align: right;">Test</th>
+<th>Targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>finetree</code></td>
+<td style="text-align: right;">2,800</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">600</td>
+<td>0–4, with 254 and 255 excluded</td>
+</tr>
+<tr>
+<td><code>second</code></td>
+<td style="text-align: right;">2,375</td>
+<td style="text-align: right;">593</td>
+<td style="text-align: right;">1,694</td>
+<td>0, 1, 2</td>
+</tr>
+<tr>
+<td><code>lsscd_ex</code></td>
+<td style="text-align: right;">960</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">480</td>
+<td>0, 1, 2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="finetree-cd">FineTree-CD</h2>
+<p>Point the loader at the extracted <code>FineTree-CD_v1.0</code> directory. It uses the first
+three channels of each four-band NAIP TIFF in RGB order. The fourth band is NIR.
+Labels are single-channel integer PNGs. The five classes are no target change (0),
+loss to hard surfaces (1), loss to bare ground (2), loss to low vegetation (3)
+and gain (4). The loader maps both uncertainty codes to 255 for the five-class task.</p>
+<h2 id="second">SECOND</h2>
+<p>Use <a href="https://captain-whu.github.io/SCD/" rel="noreferrer noopener" target="_blank">SECOND</a> with the
+<a href="https://huggingface.co/datasets/EVER-Z/torchange_second/tree/41cab0805a358377793da1d8ff1b6f3b44340e24/data" rel="noreferrer noopener" target="_blank">version of the indexed mirror used for this protocol</a>.
+Place all five train and three test Parquet files in one directory with their
+original names. Install <code>pyarrow</code> for this conversion only.</p>
+<div class="snippet"><pre><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pyarrow
+python<span class="w"> </span>tools/prepare_public.py<span class="w"> </span>second<span class="w"> </span>originals/second/data<span class="w"> </span>data/second</code></pre></div>
+<p>Alternatively, pass a directory containing <code>im1/</code>, <code>im2/</code>, <code>label1/</code> and <code>label2/</code>,
+each holding all 4,662 PNGs named by their source IDs. Use the same integer
+encoding as the mirror. The paired labels use 0 for unchanged areas and 1–6
+for water, ground, low vegetation, tree, building and playground, respectively.
+Other distributions may assign a different ID to tree. The converter checks
+the three histograms against the experiment counts and fails if they differ.</p>
+<p>The <a href="https://github.com/DingLei14/SCanNet/tree/main/datasets/SECOND" rel="noreferrer noopener" target="_blank">SCanNet split</a>
+divides the 2,968 training pairs into training and validation. All 1,694 original
+test pairs remain in the test split.</p>
+<h2 id="lsscd-ex">LsSCD-Ex</h2>
+<p>Obtain <code>512.zip</code> from the <a href="https://zenodo.org/records/17765755" rel="noreferrer noopener" target="_blank">LsSCD-Ex release</a>.
+Keep the archive intact. The converter reads both dates' integer semantic masks.</p>
+<div class="snippet"><pre><code class="language-bash">python<span class="w"> </span>tools/prepare_public.py<span class="w"> </span>lsscd_ex<span class="w"> </span>originals/lsscd/512.zip<span class="w"> </span>data/lsscd_ex</code></pre></div>
+<p>The 2013 and 2015 masks use 4 for tree and 0 for bare land. Transitions are
+computed directly from the semantic masks, independently of the binary change
+layer. Each parent scene contributes 16 patches. Validation uses training parents
+10, 15, 26, 34, 37, 55, 60, 65, 71 and 75. All 30 official test parents stay in test.</p>
+<h2 id="public-targets-and-layout">Public targets and layout</h2>
+<p>Both conversions assign 1 to tree-to-non-tree transitions, 2 to non-tree-to-tree
+transitions and 0 elsewhere. The frozen lists under <code>datasets/splits/</code> preserve
+the original PNG filenames and their order. The prepared datasets use
+extensionless IDs in this layout.</p>
+<div class="snippet"><pre><code class="language-text">&lt;data-root&gt;/
+    T1/&lt;id&gt;.png         # .tif for FineTree-CD
+    T2/&lt;id&gt;.png         # .tif for FineTree-CD
+    labels/&lt;id&gt;.png
+    splits/train.txt
+    splits/val.txt
+    splits/test.txt</code></pre></div>
+<h2 id="python-api">Python API</h2>
+<div class="snippet"><pre><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_dataset</span><span class="p">,</span> <span class="n">read_pair</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">build_dataset</span><span class="p">(</span><span class="s2">"finetree"</span><span class="p">,</span> <span class="s2">"../FineTree-CD_v1.0"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span></code></pre></div>
+<p>Each image is a normalized float32 CHW tensor. RGB values are scaled to [0, 1]
+and standardized with ImageNet mean and standard deviation. Targets are int64
+HW tensors. Use <code>read_pair(path1, path2)</code> for inference without a label. No spatial
+resampling or date swapping occurs. During training, <code>augment=True</code> applies
+one shared rotation and optional flip to both dates and their label. The
+experiments use full 512 × 512 patches.</p></article>
+<footer><a href="../index.html">CanopyMatch</a><a href="#top">Back to top ↑</a></footer>
+</main>
+</body></html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+<title>CanopyMatch</title>
+<g stroke="#14543f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+<path d="M24 3C31 3 40 11 43 18S46 31 40 38Q36 43 26 45C20 46 14 44 9 39S2 28 4 20Q7 12 13 8C16 6 20 3 24 3Z"/>
+<path d="M24 9C28 9 36 15 38 20S40 29 36 34Q32 39 25 39C19 40 15 37 12 33S8 24 10 20C13 14 20 9 24 9Z"/>
+<path d="M25 15C29 16 33 19 33 24S30 33 25 33C20 34 15 30 15 25C15 21 21 15 25 15Z"/>
+</g><path fill="#267953" d="M27.6 24.6a3.45 3.45 0 1 1-6.9 0 3.45 3.45 0 1 1 6.9 0Z"/></svg>

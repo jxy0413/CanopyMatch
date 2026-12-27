@@ -1,0 +1,15 @@
+CanopyMatch
+
+The change-fusion routine in models/canopymatch.py adapts the hierarchical
+change decoder of ChangeMamba by Hongruixuan Chen and collaborators.
+It adds multiscale matching residuals between per-stage fusion and smoothing.
+
+Upstream code and license
+https://github.com/ChenHongruixuan/ChangeMamba/tree/9ce9cec13f9ea14bc0ad91f071577ec9b3a97983
+licenses/ChangeMamba.txt (Apache License, Version 2.0)
+
+The ChangeMamba checkout, VMamba weights and compiled GPU kernels are
+separate dependencies. The source archive contains no model weights or original
+GeoTIFFs. Aerial imagery in the README figures comes from USDA NAIP.
+Original contributions have no additional public license assigned in this
+local copy.

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="CanopyMatch matches local canopy structure in paired aerial photographs to identify tree cover loss, gain and post-loss cover. Explore all 4,000 FineTree-CD image pairs.">
+  <title>CanopyMatch · Fine-grained tree cover change detection</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/styles/base.css">
+  <link rel="stylesheet" href="assets/styles/home.css">
+  <script defer src="assets/js/header.js"></script>
+  <script defer src="assets/js/records.js"></script>
+  <script defer src="assets/js/resources.js"></script>
+  <script defer src="assets/js/home.js"></script>
+</head>
+<body id="overview">
+  <div id="site-header"></div>
+  <main>
+    <section class="intro" aria-label="Research project">
+      <div class="wrap">
+        <h1>Canopy<em>Match</em></h1>
+        <p class="subtitle">Local Competitive Matching for Fine-Grained<br class="break"> Tree Cover Change Detection in High-Resolution Imagery</p>
+        <div class="byline"><span>Xiangyu Jia</span><span>Zhibo Chen<sup title="Corresponding author">*</sup></span><span>Xinpeng Zhang</span><span>Liping Mu</span><span>Xiaojing Xue</span><span>Yongjun Zhao</span><span>Shaoxiang Ji</span><span>Shengyi Zhang</span><span>Chenyang Liu</span></div>
+        <div class="school"><i data-cm-icon="school" data-size="16"></i>Beijing Forestry University</div>
+        <div class="resources">
+          <button class="action primary" data-dialog="paper"><i data-cm-icon="paper"></i>Paper</button>
+          <button class="action" data-dialog="code"><i data-cm-icon="code"></i>Code</button>
+          <button class="action" data-dialog="data"><i data-cm-icon="data"></i>Dataset</button>
+          <button class="action" data-dialog="cite"><i data-cm-icon="cite"></i>BibTeX</button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap scene" aria-label="Interactive aerial image comparison">
+      <div id="scene-module">
+        <div id="stage" class="stage">
+          <div id="viewport">
+            <div class="world" id="later"><img fetchpriority="high" class="layer" id="t2" alt="Georgia in October 2023" src="assets/scenes/S071-T2.jpg"><img class="layer thematic" id="right-mask" alt="" hidden></div>
+            <div id="split-side"><div class="world" id="earlier"><img fetchpriority="high" class="layer" id="t1" alt="Georgia in October 2019" src="assets/scenes/S071-T1.jpg"><img class="layer thematic" id="left-mask" alt="" hidden></div></div>
+          </div>
+          <div class="stamp left" id="stamp1">Before <span>Oct 2019</span></div>
+          <div class="stamp right" id="stamp2">After <span>Oct 2023</span></div>
+          <div id="divider" tabindex="0" role="slider" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span><i data-cm-icon="slider" data-size="24"></i></span>
+          </div>
+          <div class="map-buttons">
+            <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-cm-icon="plus"></i></button>
+            <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-cm-icon="minus"></i></button>
+            <button id="fit" title="Fit full scene" aria-label="Fit full scene"><i data-cm-icon="fit"></i></button>
+            <button id="reset" title="Reset view" aria-label="Reset view"><i data-cm-icon="reset"></i></button>
+            <button id="expand" title="Expand view" aria-label="Expand view"><i data-cm-icon="expand"></i></button>
+          </div>
+          <div id="scale-bar" aria-label="Map scale"></div>
+          <div class="stage-tip">Drag to compare</div>
+        </div>
+        <div class="scene-controls">
+          <div class="site-actions">
+            <button class="round" aria-label="Previous site" id="prev"><i data-cm-icon="prev" data-size="16"></i></button>
+            <button class="round" aria-label="Next site" id="next"><i data-cm-icon="next" data-size="16"></i></button>
+            <div class="site-details"><span class="site-title"><i data-cm-icon="pin" data-size="16"></i><span id="location">Georgia, USA</span><span id="site-number">S071</span></span><span id="site-type">Residential expansion</span></div>
+          </div>
+          <div class="modes switch" id="modes" role="group" aria-label="Scene display">
+            <button data-mode="pair" aria-pressed="true">Before / After</button>
+            <button data-mode="ref" aria-pressed="false">Reference</button>
+            <button data-mode="pred" aria-pressed="false">CanopyMatch</button>
+            <button data-mode="both" aria-pressed="false">Compare maps</button>
+          </div>
+        </div>
+        <div class="overlay-opts" hidden>
+          <div class="legend" data-legend="map"></div>
+          <label>Opacity<input type="range" min="0" max="100" step="1" value="78" id="opacity"><output for="opacity">78%</output></label>
+        </div>
+      </div>
+      <div class="map-caption"><span>USDA NAIP <span class="sep">/</span> 0.6 m per pixel <span class="sep">/</span> 4,096 × 4,096 scene</span><a class="text-link" id="site-link" href="dataset/index.html?site=S071">Explore patches from this site <i data-cm-icon="right" data-size="16"></i></a></div>
+    </section>
+    <section class="wrap block question" id="problem">
+      <div>
+        <span class="kicker">The challenge</span>
+        <h2>When green stays green</h2>
+        <p>A clearing can look just as green after grass replaces trees. A shift in viewing angle can make an intact crown appear to move. Both effects make tree cover hard to read from color alone.</p>
+        <p>Matching nearby crowns helps account for motion. But if two locations match the same surviving crown, one real opening can disappear from the map.</p>
+        <button class="text-link" data-dialog="paper">Read the abstract <i data-cm-icon="right" data-size="16"></i></button>
+      </div>
+      <figure class="figure"><button data-enlarge="1"><img loading="lazy" src="assets/figures/Fig01.png" alt="Examples of loss to green vegetation, apparent crown displacement and two source locations sharing one target"></button><figcaption>Fig. 1 &nbsp;·&nbsp; Ambiguities in aerial images of the canopy</figcaption></figure>
+    </section>
+    <section class="dataset-band" id="dataset">
+      <div class="wrap">
+        <div class="section-head">
+          <div><span class="kicker">The benchmark</span><h2>FineTree-CD</h2></div>
+          <a class="action primary" href="dataset/index.html">Explore all 4,000 pairs <i data-cm-icon="arrow"></i></a>
+        </div>
+        <p class="lead">Paired aerial images across managed forests, forest–agriculture mosaics and urban edges. The labels distinguish tree cover gain and three types of surface exposed after loss.</p>
+        <dl class="facts">
+          <div><dt>Image pairs</dt><dd>4,000</dd></div>
+          <div><dt>Sites</dt><dd>214</dd></div>
+          <div><dt>US states</dt><dd>24</dd></div>
+          <div><dt>Resolution</dt><dd>0.6 m</dd></div>
+          <div><dt>Image bands</dt><dd>RGB + NIR</dd></div>
+        </dl>
+        <div class="sample-row" id="sample-row"></div>
+        <div class="resource-line">
+          <button class="text-link" data-enlarge="2">Geographic splits <i data-cm-icon="expand" data-size="15"></i></button>
+          <button class="text-link" data-enlarge="3">Class distribution <i data-cm-icon="expand" data-size="15"></i></button>
+          <button class="text-link" data-dialog="data">Data files <i data-cm-icon="download" data-size="16"></i></button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" id="method">
+      <div class="section-head"><div><span class="kicker">Method</span><h2>How CanopyMatch works</h2></div></div>
+      <div class="method-steps">
+        <div><b>01 · SADM</b><h3>Separate structure and appearance</h3><p>Local texture and gradients describe crowns. Appearance helps identify the surface visible after tree loss.</p></div>
+        <div><b>02 · LCMM</b><h3>Match neighboring locations</h3><p>Candidate matches share a limited capacity. A location can remain unmatched when the corresponding canopy is gone.</p></div>
+        <div><b>03 · MRRM</b><h3>Decide when to trust a match</h3><p>Matching strength, ambiguity and agreement with neighboring shifts determine how much of the original difference to retain.</p></div>
+      </div>
+      <div id="method-nav" class="switch" role="group" aria-label="Method figure">
+        <button data-fig="4" aria-pressed="true">Architecture</button>
+        <button data-fig="5" aria-pressed="false">Decomposition</button>
+        <button data-fig="6" aria-pressed="false">Matching &amp; reliability</button>
+      </div>
+      <figure class="figure wide"><button id="method-zoom" data-enlarge="4"><img loading="lazy" src="assets/figures/Fig04.png" alt="CanopyMatch network architecture" id="method-figure"></button><figcaption id="method-caption"></figcaption></figure>
+    </section>
+    <section class="wrap block results" id="results">
+      <div class="section-head"><div><span class="kicker">Benchmarks</span><h2>Quantitative results</h2></div>
+      <div class="switch" id="bench" role="group" aria-label="Benchmark">
+        <button aria-pressed="true">FineTree-CD</button><button aria-pressed="false">SECOND</button><button aria-pressed="false">LsSCD-Ex</button>
+      </div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison scores"><table id="scores"></table></div>
+      <div class="score-note"><p id="eval-note"></p><a href="assets/downloads/scores_finetree.csv" id="download-scores" class="text-link" download>CSV <i data-cm-icon="download" data-size="16"></i></a></div>
+      <div class="resource-line"><button class="text-link" data-enlarge="9">Object recall and false alarms <i data-cm-icon="expand" data-size="15"></i></button>
+      <button class="text-link" data-enlarge="10">Scene-level errors <i data-cm-icon="expand" data-size="15"></i></button>
+      <button class="text-link" data-enlarge="11">Ablation examples <i data-cm-icon="expand" data-size="15"></i></button></div>
+    </section>
+    <section class="wrap block examples" id="predictions">
+      <span class="kicker">FineTree-CD test set</span><h2>Compare predictions</h2>
+      <div class="example-tools">
+        <label>Example<select id="case"></select></label>
+        <label>Comparison method<select id="baseline"></select></label>
+        <button class="action" id="roi" aria-pressed="false"><i data-cm-icon="zoom"></i><span>Zoom to detail</span></button>
+      </div>
+      <div id="examples-view"></div>
+      <div class="legend" data-legend="all"></div>
+      <p id="case-note"></p><a id="case-link" href="dataset/index.html" class="text-link">Inspect this pair <i data-cm-icon="right" data-size="16"></i></a>
+      <div class="resource-line"><button data-enlarge="7" class="text-link">FineTree-CD comparisons <i data-cm-icon="expand" data-size="15"></i></button><button data-enlarge="8" class="text-link">SECOND and LsSCD-Ex <i data-cm-icon="expand" data-size="15"></i></button></div>
+    </section>
+    <section class="citation" id="citation">
+      <div class="wrap citation-inner"><div><span class="kicker">Reference</span><h2>Citation</h2><p>CanopyMatch research manuscript<br>Beijing Forestry University</p><button class="copy action"><i data-cm-icon="copy"></i><span>Copy BibTeX</span></button></div>
+      <pre id="citation-code" tabindex="0"></pre></div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="#overview" class="cm-brand"><img alt="" src="assets/mark.svg">CanopyMatch</a><span>Beijing Forestry University &nbsp; · &nbsp; Aerial imagery courtesy of USDA NAIP</span><a href="#overview" class="text-link">Back to top ↑</a></footer>
+  <dialog id="details" aria-labelledby="resource-title"><div class="dialog-main"><button class="round close" aria-label="Close" autofocus><i data-cm-icon="close"></i></button><div id="dialog-body"></div></div></dialog>
+  <dialog id="lightbox" aria-labelledby="image-name"><div><div class="lightbar"><span id="image-name"></span><a class="text-link" href="#" id="fig-download" download>PNG <i data-cm-icon="download" data-size="15"></i></a><button class="round close" aria-label="Close enlarged figure" autofocus><i data-cm-icon="close"></i></button></div><div class="scroll-figure"><img alt=""></div></div></dialog>
+</body>
+</html>
